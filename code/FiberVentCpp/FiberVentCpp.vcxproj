@@ -156,6 +156,7 @@
     <ClCompile Include="cmv_results.cpp" />
     <ClCompile Include="cmv_system.cpp" />
     <ClCompile Include="FiberSim_half_sarcomere.cpp" />
+    <ClCompile Include="FiberSim_half_sarcomere_onnx.cpp" />
     <ClCompile Include="FiberSim_iso_scheme.cpp" />
     <ClCompile Include="FiberSim_iso_transition.cpp" />
     <ClCompile Include="FiberSim_iso_type.cpp" />
@@ -197,6 +198,7 @@
     <ClInclude Include="cmv_results.h" />
     <ClInclude Include="cmv_system.h" />
     <ClInclude Include="FiberSim_half_sarcomere.h" />
+    <ClInclude Include="FiberSim_half_sarcomere_onnx.h" />
     <ClInclude Include="FiberSim_iso_scheme.h" />
     <ClInclude Include="FiberSim_iso_transition.h" />
     <ClInclude Include="FiberSim_iso_type.h" />

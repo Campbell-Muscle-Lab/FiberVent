@@ -9,6 +9,8 @@
 #include <iostream>
 #include <regex>
 
+#include <math.h>
+
 #include "global_definitions.h"
 
 #include "cmv_model.h"
@@ -28,6 +30,8 @@
 #include "FiberSim_iso_scheme.h"
 #include "FiberSim_iso_type.h"
 #include "FiberSim_iso_transition.h"
+
+#include "FiberSim_half_sarcomere_onnx.h"
 
 #include "gsl_math.h"
 #include "gsl_vector.h"
@@ -79,6 +83,8 @@ FiberSim_half_sarcomere::FiberSim_half_sarcomere(FiberSim_muscle* set_p_parent_f
 	p_fs_options = p_parent_fs_muscle->p_parent_muscle->p_cmv_options->p_FiberSim_options;
 
 	p_m_iso_scheme = p_fs_model->p_m_iso_scheme;
+
+    p_fs_hs_onnx = new FiberSim_half_sarcomere_onnx(this);
 
     // Allow for isotype switching
     if (p_m_iso_scheme != NULL)
@@ -399,6 +405,12 @@ FiberSim_half_sarcomere::~FiberSim_half_sarcomere()
     // Delete the transition vectors
     gsl_vector_free(transition_probs);
     gsl_vector_free(cum_prob);
+
+    // Delete onnx
+	if (p_fs_hs_onnx != NULL)
+	{
+		delete p_fs_hs_onnx;
+	}
 }
 
 void FiberSim_half_sarcomere::initialise_for_simulation(void)
@@ -447,6 +459,14 @@ void FiberSim_half_sarcomere::sarcomere_kinetics(double time_step, double set_pC
     //! Code updates the status of the thin, thick, and mybp-c molecules
 
     // Variables
+
+    // Code
+
+    // Skip if in onnx mode
+	if (p_fs_hs_onnx != NULL)
+	{
+		return;
+	}
 
     // Update the pCa
     pCa = set_pCa;
@@ -728,6 +748,13 @@ double FiberSim_half_sarcomere::test_force_for_delta_hsl(double delta_hsl, void*
 
     // Code
 
+    if (p_fs_hs_onnx != NULL)
+    {
+        test_force = return_force_for_delta_hsl_onnx(delta_hsl, params);
+        
+        return (test_force - target_force);
+    }
+
     // Save the x_vector which we need later
     gsl_vector_memcpy(original_x_vector, x_vector);
 
@@ -746,6 +773,44 @@ double FiberSim_half_sarcomere::test_force_for_delta_hsl(double delta_hsl, void*
 
     // Return the difference
     return (test_force - target_force);
+}
+
+double FiberSim_half_sarcomere::return_force_for_delta_hsl_onnx(double delta_hsl, void* params)
+{
+    //! Returns force from an onnx model
+
+    // Variables
+    double k_stiff = 6.0;
+    double x_offset = 1000;
+
+    double time_s;
+    double t_offset_s;
+
+    double f_act_max = 25000;
+
+    double f_pas;
+    double f_act;
+
+    double f_total;
+
+    // Code
+
+    f_pas = k_stiff * (hs_length + delta_hsl - x_offset);
+
+    t_offset_s = fmod(p_parent_fs_muscle->p_parent_muscle->p_cmv_system->cum_time_s, 1.0);
+
+    if (t_offset_s > 0.5)
+    {
+        f_act = f_act_max * cos(2.0 * M_PI * (t_offset_s - 0.5) / 2.0);
+    }
+    else
+    {
+        f_act = 0.0;
+    }
+
+    f_total = f_pas + f_act;
+
+    return f_total;
 }
 
 void FiberSim_half_sarcomere::initialize_tridiagonal_vectors(void)

@@ -23,8 +23,9 @@ class FiberSim_options;
 class FiberSim_kinetic_scheme;
 class FiberSim_thick_filament;
 class FiberSim_thin_filament;
-
 class FiberSim_iso_scheme;
+
+class FiberSim_half_sarcomere_onnx;
 
 struct lattice_event;
 
@@ -50,6 +51,9 @@ public:
 
     cmv_results* p_cmv_results_beat;
                                     /**< pointer to a results object */
+
+	FiberSim_half_sarcomere_onnx* p_fs_hs_onnx;
+                                    /**< pointer to a FiberSim half-sarcomere ONNX object */
 
     // Simulation variables
     int step_counter;               /**< integer that starts at 0 and advances each time
@@ -701,4 +705,10 @@ public:
     * @return size_t with the number of iterations required
     * */
     size_t calculate_x_positions_ye_method(void);
+
+    /**
+	* double test_force_for_delta_hsl_onnx(double delta_hsl, void* params)
+    * calculates force from an onnx model
+    * */
+    double return_force_for_delta_hsl_onnx(double delta_hsl, void* params);
 };
