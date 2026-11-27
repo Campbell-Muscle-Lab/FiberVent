@@ -20,7 +20,6 @@
 
 #include "FiberSim_model.h"
 
-
 #include "rapidjson\document.h"
 #include "rapidjson\filereadstream.h"
 

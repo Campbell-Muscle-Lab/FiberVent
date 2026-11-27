@@ -75,6 +75,8 @@ FiberSim_half_sarcomere::FiberSim_half_sarcomere(FiberSim_muscle* set_p_parent_f
 	p_parent_fs_muscle = set_p_parent_fs_muscle;
 	hs_id = set_hs_id;
 
+    printf("FiberSim_half_sarcomere constructor\n");
+
     // Variables
     int calculate_x_max_iterations;
 
@@ -84,7 +86,15 @@ FiberSim_half_sarcomere::FiberSim_half_sarcomere(FiberSim_muscle* set_p_parent_f
 
 	p_m_iso_scheme = p_fs_model->p_m_iso_scheme;
 
-    p_fs_hs_onnx = new FiberSim_half_sarcomere_onnx(this);
+    // Check for onnx
+	if (p_fs_model->onnx_model_file_string != "")
+	{
+		p_fs_hs_onnx = new FiberSim_half_sarcomere_onnx(this);
+	}
+	else
+	{
+		p_fs_hs_onnx = NULL;
+	}
 
     // Allow for isotype switching
     if (p_m_iso_scheme != NULL)

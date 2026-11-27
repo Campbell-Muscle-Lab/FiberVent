@@ -21,6 +21,9 @@ class FiberSim_kinetic_scheme;
 class FiberSim_options;
 class FiberSim_iso_scheme;
 
+class FiberSim_half_sarcomere_onnx;
+class FiberSim_half_sarcomere_onnx_data;
+
 using namespace std;
 
 class FiberSim_model
@@ -45,6 +48,15 @@ public:
     // Model version
 
     char version[_MAX_PATH];            /**< version from the model file */
+
+	// Onnx
+	string onnx_model_file_string;      /**< string holding the path to the ONNX model file */
+
+    FiberSim_half_sarcomere_onnx_data* p_fs_hs_onnx_data_predictor;
+                                        /**< pointer to an object holding data for onnx predictors */
+
+	FiberSim_half_sarcomere_onnx_data* p_fs_hs_onnx_data_predicted;
+	                                    /**< pointer to an object holding data for onnx predicted */
 
     // Muscle
     int no_of_half_sarcomeres;          /**< Number of half-sarcomeres in model */

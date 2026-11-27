@@ -95,6 +95,45 @@
                                     "sc_eta": 1000.0
                                 },
                                 "half_sarcomere": {
+                                    "onnx": {
+                                        "model_file_string": "d:/D:/ken/github/campbellmusclelab/publications/paper_FiberSim_ML/development/MATLAB_code/onnx/model.h",
+                                        "predictor": {
+                                            "field_names": [
+                                                "hs_length",
+                                                "hs_1_pCa",
+                                                "a_k_on",
+                                                "m_kinetics_1_1_1_1",
+                                                "hs_1_force"
+                                            ],
+                                            "no_of_time_points": 2,
+                                            "norm_means": [
+                                                940.71,
+                                                7.4574,
+                                                248910000.0,
+                                                24.596,
+                                                13638
+                                            ],
+                                            "norm_stds": [
+                                                127.44,
+                                                0.44174,
+                                                86485000.0,
+                                                8.8657,
+                                                25265
+                                            ]
+                                        },
+                                        "predicted": {
+                                            "field_names": [
+                                                "hs_length"
+                                            ],
+                                            "no_of_time_points": 1,
+                                            "norm_means": [
+                                                13638
+                                            ],
+                                            "norm_stds": [
+                                                25265
+                                            ]
+                                        }
+                                    },
                                     "material": {
                                         "prop_fibrosis": 0.1,
                                         "initial_hs_length": 1000,

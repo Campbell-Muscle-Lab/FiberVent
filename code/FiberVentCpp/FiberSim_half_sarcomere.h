@@ -26,6 +26,7 @@ class FiberSim_thin_filament;
 class FiberSim_iso_scheme;
 
 class FiberSim_half_sarcomere_onnx;
+class FiberSim_half_sarcomere_onnx_data;
 
 struct lattice_event;
 

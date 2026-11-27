@@ -132,7 +132,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)include\gsl</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)include\onnxruntime;$(SolutionDir)include\gsl</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -142,7 +142,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)Lib</AdditionalLibraryDirectories>
-      <AdditionalDependencies>gsl.lib;cblas.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>onnxruntime.lib;gsl.lib;cblas.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <LinkStatus>false</LinkStatus>
     </Link>
   </ItemDefinitionGroup>
@@ -157,6 +157,7 @@
     <ClCompile Include="cmv_system.cpp" />
     <ClCompile Include="FiberSim_half_sarcomere.cpp" />
     <ClCompile Include="FiberSim_half_sarcomere_onnx.cpp" />
+    <ClCompile Include="FiberSim_half_sarcomere_onnx_data.cpp" />
     <ClCompile Include="FiberSim_iso_scheme.cpp" />
     <ClCompile Include="FiberSim_iso_transition.cpp" />
     <ClCompile Include="FiberSim_iso_type.cpp" />
@@ -199,6 +200,7 @@
     <ClInclude Include="cmv_system.h" />
     <ClInclude Include="FiberSim_half_sarcomere.h" />
     <ClInclude Include="FiberSim_half_sarcomere_onnx.h" />
+    <ClInclude Include="FiberSim_half_sarcomere_onnx_data.h" />
     <ClInclude Include="FiberSim_iso_scheme.h" />
     <ClInclude Include="FiberSim_iso_transition.h" />
     <ClInclude Include="FiberSim_iso_type.h" />
@@ -226,12 +228,12 @@
     <ClInclude Include="MyoSim_options.h" />
     <ClInclude Include="MyoSim_series_component.h" />
     <ClInclude Include="m_state.h" />
+    <ClInclude Include="onnxruntime_cxx_api.h" />
     <ClInclude Include="perturbation.h" />
     <ClInclude Include="reflex_control.h" />
     <ClInclude Include="transition.h" />
     <ClInclude Include="valve.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <ImportGroup Label="ExtensionTargets">
-  </ImportGroup>
+  <ImportGroup Label="ExtensionTargets" />
 </Project>

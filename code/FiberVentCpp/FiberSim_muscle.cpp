@@ -53,6 +53,8 @@ FiberSim_muscle::FiberSim_muscle(muscle* set_p_parent_muscle)
 {
 	//! Constructor
 	
+	printf("FiberSim_muscle constructor\n");
+	
 	// Set pointer to parent
 	p_parent_muscle = set_p_parent_muscle;
 

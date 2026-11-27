@@ -18,6 +18,9 @@
 #include "FiberSim_iso_type.h"
 #include "FiberSim_iso_transition.h"
 
+#include "FiberSim_half_sarcomere_onnx.h"
+#include "FiberSim_half_sarcomere_onnx_data.h"
+
 #include "JSON_functions.h"
 
 #include "gsl_math.h"
@@ -43,6 +46,9 @@ FiberSim_model::FiberSim_model(void)
     p_m_iso_scheme = NULL;
     p_c_iso_scheme = NULL;
     p_thin_iso_scheme = NULL;
+
+	p_fs_hs_onnx_data_predictor = NULL;
+	p_fs_hs_onnx_data_predicted = NULL;
 }
 
 // Destructor
@@ -73,6 +79,12 @@ FiberSim_model::~FiberSim_model()
         delete p_c_iso_scheme;
     if (p_thin_iso_scheme != NULL)
         delete p_thin_iso_scheme;
+
+	// Delete onnx data if necessary
+	if (p_fs_hs_onnx_data_predictor != NULL)
+		delete p_fs_hs_onnx_data_predictor;
+	if (p_fs_hs_onnx_data_predicted != NULL)
+		delete p_fs_hs_onnx_data_predicted;
 }
 
 // Functions
@@ -119,6 +131,29 @@ void FiberSim_model::set_FiberSim_model_parameters(const rapidjson::Value& doc)
 
     // Now pull off the half-sarcomere
     const rapidjson::Value& hs = mus["half_sarcomere"];
+
+    // Check for onnx
+    if (JSON_functions::check_JSON_member_exists(hs, "onnx"))
+    {
+        const rapidjson::Value& onnx = hs["onnx"];
+
+        JSON_functions::check_JSON_member_string(onnx, "model_file_string");
+        onnx_model_file_string = onnx["model_file_string"].GetString();
+        printf("onnx_model_file_string: %s\n", onnx_model_file_string.c_str());
+
+        // Check for predictor data
+        if (JSON_functions::check_JSON_member_exists(onnx, "predictor"))
+        {
+            const rapidjson::Value& pred_data = onnx["predictor"];
+            p_fs_hs_onnx_data_predictor = new FiberSim_half_sarcomere_onnx_data(pred_data);
+        }
+        // Check for predicted data
+        if (JSON_functions::check_JSON_member_exists(onnx, "predicted"))
+        {
+            const rapidjson::Value& pred_data = onnx["predicted"];
+            p_fs_hs_onnx_data_predicted = new FiberSim_half_sarcomere_onnx_data(pred_data);
+        }
+    }
 
     const rapidjson::Value& mat = hs["material"];
 
