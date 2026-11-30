@@ -24,6 +24,7 @@
 
 #include "FiberSim_muscle.h"
 #include "FiberSim_half_sarcomere.h"
+#include "FiberSim_half_sarcomere_onnx.h"
 #include "FiberSim_series_component.h"
 
 #include "gsl_errno.h"
@@ -139,6 +140,38 @@ void muscle::initialise_simulation(void)
 
 		p_cmv_results_beat->add_results_field("muscle_stress_int_pas",
 			&p_FiberSim_muscle->p_FiberSim_hs->hs_titin_force);
+
+		// Prepare the onnx data if necessary
+		if (p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx != NULL)
+		{
+			p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->change_predictor("initialize");
+
+			/*p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->predict();
+			p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->display_matrix(
+				p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->gsl_predicted);
+
+			for (size_t i = 0; i < 50; i++)
+			{
+				p_FiberSim_muscle->p_FiberSim_hs->hs_length =
+					p_FiberSim_muscle->p_FiberSim_hs->hs_length - 10.0;
+
+				p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->change_predictor("update");
+				p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->display_matrix(
+					p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->gsl_predictor);
+				p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->predict();
+
+				printf("hs_length: %g  f: %g\n",
+					p_FiberSim_muscle->p_FiberSim_hs->hs_length,
+					gsl_matrix_float_get(p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->gsl_predicted, 0, 0));
+
+
+				p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->change_predictor("shift");
+				p_FiberSim_muscle->p_FiberSim_hs->hs_force = (double)gsl_matrix_float_get(
+					p_FiberSim_muscle->p_FiberSim_hs->p_fs_hs_onnx->gsl_predicted, 0, 0);
+
+			}
+			exit(1);*/
+		}
 	}
 	else
 	{

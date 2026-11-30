@@ -138,6 +138,9 @@
     <ClCompile Include="FiberSim_half_sarcomere_onnx_data.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="onnx_predictor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="cmv_system.h">
@@ -267,6 +270,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="onnxruntime_cxx_api.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="onnx_predictor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -184,6 +184,7 @@
     <ClCompile Include="MyoSim_muscle.cpp" />
     <ClCompile Include="MyoSim_options.cpp" />
     <ClCompile Include="m_state.cpp" />
+    <ClCompile Include="onnx_predictor.cpp" />
     <ClCompile Include="perturbation.cpp" />
     <ClCompile Include="reflex_control.cpp" />
     <ClCompile Include="transition.cpp" />
@@ -229,6 +230,7 @@
     <ClInclude Include="MyoSim_series_component.h" />
     <ClInclude Include="m_state.h" />
     <ClInclude Include="onnxruntime_cxx_api.h" />
+    <ClInclude Include="onnx_predictor.h" />
     <ClInclude Include="perturbation.h" />
     <ClInclude Include="reflex_control.h" />
     <ClInclude Include="transition.h" />

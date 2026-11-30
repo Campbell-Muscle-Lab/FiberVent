@@ -128,7 +128,7 @@ FiberSim_half_sarcomere::FiberSim_half_sarcomere(FiberSim_muscle* set_p_parent_f
     time_s = 0.0;
     hs_length = p_fs_model->initial_hs_length;
     hs_force = 0.0;
-    pCa = 0.0;
+    pCa = 8.0;
     hs_titin_force = 0.0;
     viscosity = p_fs_model->viscosity;
     hs_viscous_force = 0.0;
@@ -356,6 +356,13 @@ FiberSim_half_sarcomere::FiberSim_half_sarcomere(FiberSim_muscle* set_p_parent_f
 
     // Calculate force
     hs_force = calculate_force(0, 0);
+
+    // Check for onnx
+    if (p_fs_model->onnx_model_file_string != "")
+    {
+        p_fs_hs_onnx->change_predictor("initialize");
+        p_fs_hs_onnx->predict();
+    }
 
     printf("end of fs_hc_constructor: hs_force: %g\n", hs_force);
 }
@@ -790,35 +797,24 @@ double FiberSim_half_sarcomere::return_force_for_delta_hsl_onnx(double delta_hsl
     //! Returns force from an onnx model
 
     // Variables
-    double k_stiff = 6.0;
-    double x_offset = 1000;
-
-    double time_s;
-    double t_offset_s;
-
-    double f_act_max = 25000;
-
-    double f_pas;
-    double f_act;
-
+    double orig_hs_length;
+   
     double f_total;
 
     // Code
 
-    f_pas = k_stiff * (hs_length + delta_hsl - x_offset);
+    // Apply the delta_hsl
+    hs_length = hs_length + delta_hsl;
 
-    t_offset_s = fmod(p_parent_fs_muscle->p_parent_muscle->p_cmv_system->cum_time_s, 1.0);
+    p_fs_hs_onnx->change_predictor("update");
+    p_fs_hs_onnx->predict();
 
-    if (t_offset_s > 0.5)
-    {
-        f_act = f_act_max * cos(2.0 * M_PI * (t_offset_s - 0.5) / 2.0);
-    }
-    else
-    {
-        f_act = 0.0;
-    }
+    f_total = (double)gsl_matrix_float_get(p_fs_hs_onnx->gsl_predicted, 0, 0);
 
-    f_total = f_pas + f_act;
+    //printf("hs_length: %g  f_total: %g\n", hs_length, f_total);
+
+    // Reverse
+    hs_length = hs_length - delta_hsl;   
 
     return f_total;
 }

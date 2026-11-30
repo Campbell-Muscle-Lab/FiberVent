@@ -1,0 +1,16 @@
+{
+  "input_order": [
+    "hs_length(t-1)",
+    "hs_pCa(t-1)",
+    "a_k_on(t-1)",
+    "m_kinetics_1_1_1_1(t-1)",
+    "hs_force(t-2)",
+    "hs_length(t)",
+    "hs_pCa(t)",
+    "a_k_on(t)",
+    "m_kinetics_1_1_1_1(t)",
+    "hs_force(t-1)"
+  ],
+  "output": "hs_force(t)",
+  "rollout_steps": 3
+}

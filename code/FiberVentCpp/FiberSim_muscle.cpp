@@ -18,6 +18,7 @@
 #include "FiberSim_model.h"
 #include "FiberSim_muscle.h"
 #include "FiberSim_half_sarcomere.h"
+#include "FiberSim_half_sarcomere_onnx.h"
 #include "FiberSim_series_component.h"
 #include "FiberSim_kinetic_scheme.h"
 
@@ -122,6 +123,11 @@ void FiberSim_muscle::implement_time_step(double time_step_s)
 	pCa = -log10(p_parent_muscle->p_membranes->memb_Ca_cytosol);
 
 	p_FiberSim_hs->sarcomere_kinetics(time_step_s, pCa);
+
+	if (p_FiberSim_hs->p_fs_hs_onnx != NULL)
+	{
+		p_FiberSim_hs->p_fs_hs_onnx->change_predictor("shift");
+	}
 }
 
 int FiberSim_muscle::change_muscle_length(double delta_ml, double time_step_s)
