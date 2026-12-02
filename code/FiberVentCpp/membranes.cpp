@@ -32,7 +32,7 @@ membranes::membranes(muscle* set_p_parent_muscle)
 	p_cmv_options = NULL;
 
 	// Initialize
-	memb_Ca_cytosol = 0.0;
+	memb_Ca_cytosol = 0;
 	memb_Ca_sr = p_cmv_model->memb_Ca_content;
 	memb_activation = 0.0;
 	memb_t_open_left_s = 0.0;

@@ -110,13 +110,26 @@ void FiberSim_half_sarcomere_onnx::change_predictor(string update_mode)
 		{
 			temp_double = p_parent_fs_hs->hs_force;
 		}
+		else if (fs == "m_force")
+		{
+			temp_double = p_parent_fs_hs->p_parent_fs_muscle->fs_m_stress;
+		}
 		else if (fs == "hs_length")
 		{
 			temp_double = p_parent_fs_hs->hs_length;
 		}
+		else if (fs == "m_length")
+		{
+			temp_double = p_parent_fs_hs->p_parent_fs_muscle->fs_m_length;
+		}
 		else if (fs == "hs_pCa")
 		{
-			temp_double = p_parent_fs_hs->p_parent_fs_muscle->p_parent_muscle->p_membranes->memb_Ca_cytosol;
+			double Ca = p_parent_fs_hs->p_parent_fs_muscle->p_parent_muscle->p_membranes->memb_Ca_cytosol;
+			if (Ca == 0.0)
+				temp_double = 8.0;
+			else
+				temp_double = -log10(p_parent_fs_hs->p_parent_fs_muscle->p_parent_muscle->p_membranes->memb_Ca_cytosol);
+
 		}
 		else if (fs == "a_k_on")
 		{

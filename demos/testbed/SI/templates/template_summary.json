@@ -242,6 +242,20 @@
             "column": 3,
             "y_info":
             {
+                "label": "m_stress\n(N m$^{-2}$)",
+                "series":
+                [
+                    {
+                        "field": "muscle_stress",
+                        "style": "line"
+                    }
+                ]
+            }
+        },
+        {
+            "column": 3,
+            "y_info":
+            {
                 "label": "Passive\nStress\n(N m$^{-2}$)",
                 "series":
                 [

@@ -20,6 +20,10 @@
 #include "baroreflex.h"
 #include "growth.h"
 
+#include "FiberSim_muscle.h"
+#include "FiberSim_half_sarcomere.h"
+#include "FiberSim_half_sarcomere_onnx.h"
+
 #include "gsl_math.h"
 #include "gsl_errno.h"
 #include "gsl_odeiv2.h"
@@ -296,6 +300,23 @@ bool circulation::implement_time_step(double time_step_s)
 
 	new_beat = p_hemi_vent->implement_time_step(time_step_s);
 
+	// Test
+	if (true)
+	{
+		FiberSim_muscle* p_fs_m = p_hemi_vent->p_muscle->p_FiberSim_muscle;
+		FiberSim_half_sarcomere* p_fs_hs = p_fs_m->p_FiberSim_hs;
+		FiberSim_half_sarcomere_onnx* p_onnx = p_fs_hs->p_fs_hs_onnx;
+
+		p_onnx->change_predictor("update");
+		p_onnx->predict();
+
+		p_fs_m->fs_m_stress = (double)gsl_matrix_float_get(p_onnx->gsl_predicted, 0, 0);
+
+		printf("fs_m_stress: %g\n", p_fs_m->fs_m_stress);
+
+		return new_beat;
+	}
+
 	// Fill the volume array
 	for (int i = 0; i < circ_no_of_compartments; i++)
 	{
@@ -309,19 +330,19 @@ bool circulation::implement_time_step(double time_step_s)
 	gsl_odeiv2_system sys =
 		{ circ_vol_derivs, NULL, (size_t)circ_no_of_compartments, this };
 
-	gsl_odeiv2_driver* d =
-		gsl_odeiv2_driver_alloc_y_new(&sys, gsl_odeiv2_step_rkf45,
-			0.5 * time_step_s, eps_abs, eps_rel);
+	//gsl_odeiv2_driver* d =
+	//	gsl_odeiv2_driver_alloc_y_new(&sys, gsl_odeiv2_step_rkf45,
+	//		0.5 * time_step_s, eps_abs, eps_rel);
 
-	status = gsl_odeiv2_driver_apply(d, &t_start_s, t_stop_s, vol_calc);
+	//status = gsl_odeiv2_driver_apply(d, &t_start_s, t_stop_s, vol_calc);
 
-	gsl_odeiv2_driver_free(d);
+	//gsl_odeiv2_driver_free(d);
 
 	// Unpack the arrays
-	for (int i = 0; i < circ_no_of_compartments; i++)
-	{
-		circ_volume[i] = vol_calc[i];
-	}
+	//for (int i = 0; i < circ_no_of_compartments; i++)
+	//{
+	//	circ_volume[i] = vol_calc[i];
+	//}
 
 	// Update the hemi_vent with the new volume
 	p_hemi_vent->update_chamber_volume(circ_volume[0], time_step_s);

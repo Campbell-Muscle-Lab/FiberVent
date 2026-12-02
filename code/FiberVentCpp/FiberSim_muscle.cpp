@@ -72,6 +72,31 @@ FiberSim_muscle::FiberSim_muscle(muscle* set_p_parent_muscle)
 	fs_m_length = p_FiberSim_hs->hs_length + p_FiberSim_sc->sc_extension;
 
 	// Impose force balance
+	if (p_FiberSim_hs->p_fs_hs_onnx != NULL)
+	{
+		p_FiberSim_hs->p_fs_hs_onnx->change_predictor("initialize");
+		p_FiberSim_hs->p_fs_hs_onnx->display_matrix(p_FiberSim_hs->p_fs_hs_onnx->gsl_predictor);
+		p_FiberSim_hs->p_fs_hs_onnx->predict();
+		printf("m_force: %g\n", (double)gsl_matrix_float_get(
+			p_FiberSim_hs->p_fs_hs_onnx->gsl_predicted, 0, 0));
+
+		double orig_ml = fs_m_length;
+
+		for (int i = 0; i < 21; i++)
+		{
+			fs_m_length = orig_ml - ((i - 11) * 100.0);
+			p_FiberSim_hs->p_fs_hs_onnx->change_predictor("update");
+			p_FiberSim_hs->p_fs_hs_onnx->predict();
+			printf("m_length: %g   m_force: %g\n", fs_m_length,
+				(double)gsl_matrix_float_get(
+					p_FiberSim_hs->p_fs_hs_onnx->gsl_predicted, 0, 0));
+		}
+		fs_m_length = orig_ml;
+
+		//exit(1);
+	}
+
+
 	change_muscle_length(0.0, 0);
 
 	// Special case
@@ -124,10 +149,10 @@ void FiberSim_muscle::implement_time_step(double time_step_s)
 
 	p_FiberSim_hs->sarcomere_kinetics(time_step_s, pCa);
 
-	if (p_FiberSim_hs->p_fs_hs_onnx != NULL)
+	/*if (p_FiberSim_hs->p_fs_hs_onnx != NULL)
 	{
 		p_FiberSim_hs->p_fs_hs_onnx->change_predictor("shift");
-	}
+	}*/
 }
 
 int FiberSim_muscle::change_muscle_length(double delta_ml, double time_step_s)
@@ -426,6 +451,25 @@ double FiberSim_muscle::return_wall_stress_after_test_delta_ml(double delta_ml, 
 	
 	// Variables
 	double test_force;
+
+	// ONNX
+	if (p_FiberSim_hs->p_fs_hs_onnx != NULL)
+	{
+		double orig_ml = fs_m_length;
+		
+		fs_m_length = fs_m_length + delta_ml;
+
+		p_FiberSim_hs->p_fs_hs_onnx->change_predictor("update");
+		p_FiberSim_hs->p_fs_hs_onnx->predict();
+
+		test_force = (double)gsl_matrix_float_get(p_FiberSim_hs->p_fs_hs_onnx->gsl_predicted, 0, 0);
+
+		fs_m_length = orig_ml;
+
+		printf("m_length: %g  test_force: %g\n", fs_m_length, test_force);
+
+		return test_force;
+	}
 
 	// Code
 
