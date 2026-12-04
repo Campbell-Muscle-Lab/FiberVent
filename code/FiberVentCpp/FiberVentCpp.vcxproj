@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="packages\Microsoft.ML.OnnxRuntime.1.32.0\build\native\Microsoft.ML.OnnxRuntime.props" Condition="Exists('packages\Microsoft.ML.OnnxRuntime.1.32.0\build\native\Microsoft.ML.OnnxRuntime.props')" />
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -132,9 +133,9 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)include\gsl</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)include\gsl;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -178,10 +179,13 @@
     <ClCompile Include="membranes.cpp" />
     <ClCompile Include="mitochondria.cpp" />
     <ClCompile Include="muscle.cpp" />
+    <ClCompile Include="muscle_onnx.cpp" />
     <ClCompile Include="MyoSim_half_sarcomere.cpp" />
     <ClCompile Include="MyoSim_muscle.cpp" />
     <ClCompile Include="MyoSim_options.cpp" />
     <ClCompile Include="m_state.cpp" />
+    <ClCompile Include="onnx_data.cpp" />
+    <ClCompile Include="onnx_predictor.cpp" />
     <ClCompile Include="perturbation.cpp" />
     <ClCompile Include="reflex_control.cpp" />
     <ClCompile Include="transition.cpp" />
@@ -219,17 +223,31 @@
     <ClInclude Include="membranes.h" />
     <ClInclude Include="mitochondria.h" />
     <ClInclude Include="muscle.h" />
+    <ClInclude Include="muscle_onnx.h" />
     <ClInclude Include="MyoSim_half_sarcomere.h" />
     <ClInclude Include="MyoSim_muscle.h" />
     <ClInclude Include="MyoSim_options.h" />
     <ClInclude Include="MyoSim_series_component.h" />
     <ClInclude Include="m_state.h" />
+    <ClInclude Include="onnx_data.h" />
+    <ClInclude Include="onnx_predictor.h" />
     <ClInclude Include="perturbation.h" />
     <ClInclude Include="reflex_control.h" />
     <ClInclude Include="transition.h" />
     <ClInclude Include="valve.h" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="packages\Microsoft.ML.OnnxRuntime.1.32.0\build\native\Microsoft.ML.OnnxRuntime.targets" Condition="Exists('packages\Microsoft.ML.OnnxRuntime.1.32.0\build\native\Microsoft.ML.OnnxRuntime.targets')" />
   </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\Microsoft.ML.OnnxRuntime.1.32.0\build\native\Microsoft.ML.OnnxRuntime.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.ML.OnnxRuntime.1.32.0\build\native\Microsoft.ML.OnnxRuntime.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.ML.OnnxRuntime.1.32.0\build\native\Microsoft.ML.OnnxRuntime.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.ML.OnnxRuntime.1.32.0\build\native\Microsoft.ML.OnnxRuntime.targets'))" />
+  </Target>
 </Project>

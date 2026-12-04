@@ -20,6 +20,10 @@
 #include "global_definitions.h"
 
 // Forward declararations
+
+class muscle_onnx;
+class onnx_data;
+
 class half_sarcomere;
 class membranes;
 class heart_rate;
@@ -131,6 +135,13 @@ public:
 	double hr_t_RR_interval_s;			/**< double with RR interval in s */
 
 	// Muscle
+
+	string m_onnx_file_string;			/**< string holding onnx model file */	
+
+	onnx_data* p_m_onnx_data_predictor;	/**< pointer to an onnx_data object for the predictor */
+
+	onnx_data* p_m_onnx_data_predicted;	/**< pointer to an onnx_data object for the predicted */
+
 	double mus_reference_hs_length;		/**< double with hs length used for normalization */
 
 	double mus_initial_ATP_concentration;

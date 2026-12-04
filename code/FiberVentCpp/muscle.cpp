@@ -20,6 +20,8 @@
 
 #include "heart_rate.h"
 
+#include "muscle_onnx.h"
+
 #include "MyoSim_muscle.h"
 
 #include "FiberSim_muscle.h"
@@ -57,16 +59,24 @@ muscle::muscle(hemi_vent* set_p_parent_hemi_vent)
 	p_membranes = new membranes(this);
 	p_mitochondria = new mitochondria(this);
 
-	// Create the correct half-sarcomere model
-	if (p_cmv_model->p_fs_model == NULL)
+	// Set some safe values
+	p_m_onnx = NULL;
+	p_MyoSim_muscle = NULL;
+	p_FiberSim_muscle = NULL;
+
+	// Create the correct contractile model
+	if (p_cmv_model->m_onnx_file_string != "")
+	{
+		// It's an onnx muscle model
+		p_m_onnx = new muscle_onnx(this);
+	}
+	else if (p_cmv_model->p_fs_model == NULL)
 	{
 		p_MyoSim_muscle = new MyoSim_muscle(this);
-		p_FiberSim_muscle = NULL;
 	}
 	else
 	{
 		// We are making a FiberSim muscle
-		p_MyoSim_muscle = NULL;
 		p_FiberSim_muscle = new FiberSim_muscle(this);
 
 		muscle_length = p_FiberSim_muscle->fs_m_length;
@@ -97,8 +107,14 @@ muscle::~muscle(void)
 	delete p_membranes;
 	delete p_mitochondria;
 
-	delete p_FiberSim_muscle;
-	delete p_MyoSim_muscle;
+	if (p_m_onnx != NULL)
+		delete p_m_onnx;
+
+	if (p_MyoSim_muscle != NULL)
+		delete p_MyoSim_muscle;
+
+	if (p_FiberSim_muscle != NULL)
+		delete p_FiberSim_muscle;
 }
 
 // Other functions

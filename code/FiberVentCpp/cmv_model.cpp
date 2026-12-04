@@ -18,6 +18,8 @@
 #include "JSON_functions.h"
 #include "kinetic_scheme.h"
 
+#include "onnx_data.h"
+
 #include "FiberSim_model.h"
 
 
@@ -107,6 +109,11 @@ cmv_model::cmv_model(string JSON_model_file_string)
 
 	no_of_gc_controls = 0;
 
+	// ONNX models
+	m_onnx_file_string = "";
+
+	p_m_onnx_data_predictor = NULL;
+	p_m_onnx_data_predicted = NULL;
 
 	// Set rest from file
 	initialise_model_from_JSON_file(JSON_model_file_string);
@@ -141,6 +148,13 @@ cmv_model::~cmv_model(void)
 	free(circ_static);
 	free(circ_slack_volume);
 	free(circ_inertance);
+
+	// Delete ONNX models
+	if (p_m_onnx_data_predictor != NULL)
+		delete p_m_onnx_data_predictor;
+
+	if (p_m_onnx_data_predicted != NULL)
+		delete p_m_onnx_data_predicted;
 }
 
 // Other functions
@@ -382,18 +396,18 @@ void cmv_model::initialise_model_from_JSON_file(string JSON_model_file_string)
 	JSON_functions::check_JSON_member_number(mito, "ATP_generation_rate");
 	mito_ATP_generation_rate = mito["ATP_generation_rate"].GetDouble();
 
-	// Load the myofilaments structure
+	// Load the contractionructure
 	JSON_functions::check_JSON_member_exists(myoc, "contraction");
-	const rapidjson::Value& myof = myoc["contraction"];
+	const rapidjson::Value& myocc = myoc["contraction"];
 
 	// Now check if it is a MyoSim model
-	JSON_functions::check_JSON_member_string(myof, "model_type");
-	sprintf_s(temp_string, _MAX_PATH, myof["model_type"].GetString());
+	JSON_functions::check_JSON_member_string(myocc, "model_type");
+	sprintf_s(temp_string, _MAX_PATH, myocc["model_type"].GetString());
 
 	if (!strcmp(temp_string, "MyoSim"))
 	{
-		JSON_functions::check_JSON_member_exists(myof, "model");
-		const rapidjson::Value& model = myof["model"];
+		JSON_functions::check_JSON_member_exists(myocc, "model");
+		const rapidjson::Value& model = myocc["model"];
 
 		// Load a MyoSim model
 		JSON_functions::check_JSON_member_number(model, "cb_number_density");
@@ -457,17 +471,37 @@ void cmv_model::initialise_model_from_JSON_file(string JSON_model_file_string)
 
 		printf("\nFinished loading MyoSim model\n");
 	}
-	else
+	else if (!strcmp(temp_string, "FiberSim"))
 	{
 		printf("Loading a FiberSim object\n");
 
-		JSON_functions::check_JSON_member_exists(myof, "model");
-		const rapidjson::Value& model = myof["model"];
+		JSON_functions::check_JSON_member_exists(myocc, "model");
+		const rapidjson::Value& model = myocc["model"];
 
 		// Create the model
 		p_fs_model = new FiberSim_model();
 
 		p_fs_model->set_FiberSim_model_parameters(model);
+	}
+	else if (!strcmp(temp_string, "m_onnx"))
+	{
+		printf("Loading an ONNX model\n");
+		JSON_functions::check_JSON_member_exists(myocc, "onnx");
+		
+		const rapidjson::Value& onnx = myocc["onnx"];
+		JSON_functions::check_JSON_member_string(onnx, "model_file_string");
+		m_onnx_file_string = onnx["model_file_string"].GetString();
+
+		const rapidjson::Value& onnx_or_data = onnx["predictor"];
+		p_m_onnx_data_predictor = new onnx_data(onnx_or_data);
+
+		const rapidjson::Value& onnx_ed_data = onnx["predicted"];
+		p_m_onnx_data_predicted = new onnx_data(onnx_ed_data);
+	}
+	else
+	{
+		printf("Error: unknown myofilament model type: %s\n", temp_string);
+		exit(1);
 	}
 
 	// Now try the baroreflex

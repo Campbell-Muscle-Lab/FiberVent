@@ -24,6 +24,7 @@ class membranes;
 class heart_rate;
 class mitochondria;
 
+class muscle_onnx;
 class MyoSim_muscle;
 class FiberSim_muscle;
 
@@ -93,6 +94,8 @@ public:
 
 	double muscle_delta_G_ATP;						/**< double with energy in Joules
 															per mole of ATP */
+
+	muscle_onnx* p_m_onnx;							/**< pointer to a muscle_onnx object */
 
 	FiberSim_muscle* p_FiberSim_muscle;				/**< pointer to a FiberSim muscle
 															object */
