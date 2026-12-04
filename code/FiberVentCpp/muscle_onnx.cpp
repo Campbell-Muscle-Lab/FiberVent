@@ -15,6 +15,7 @@
 
 #include "gsl_vector.h"
 #include "gsl_matrix.h"
+#include "gsl_math.h"
 
 #include "cmv_model.h"
 #include "FiberSim_model.h"
@@ -91,104 +92,94 @@ void muscle_onnx::change_predictor(string update_mode)
 	size_t batch_size = 1;			// number of predictions to make at a time
 
 	// Code
-	//for (size_t i = 0; i < p_fs_hs_onnx_data_predictor->no_of_fields; i++)
-	//{
-	//	string fs = p_fs_hs_onnx_data_predictor->field_names[i];
+	for (size_t i = 0; i < p_data_predictor->no_of_fields; i++)
+	{
+		string fs = p_data_predictor->field_names[i];
 
-	//	temp_double = GSL_NAN;
+		temp_double = GSL_NAN;
 
-	//	if (fs == "hs_force")
-	//	{
-	//		temp_double = p_parent_fs_hs->hs_force;
-	//	}
-	//	else if (fs == "m_force")
-	//	{
-	//		temp_double = p_parent_fs_hs->p_parent_fs_muscle->fs_m_stress;
-	//	}
-	//	else if (fs == "hs_length")
-	//	{
-	//		temp_double = p_parent_fs_hs->hs_length;
-	//	}
-	//	else if (fs == "m_length")
-	//	{
-	//		temp_double = p_parent_fs_hs->p_parent_fs_muscle->fs_m_length;
-	//	}
-	//	else if (fs == "hs_pCa")
-	//	{
-	//		double Ca = p_parent_fs_hs->p_parent_fs_muscle->p_parent_muscle->p_membranes->memb_Ca_cytosol;
-	//		if (Ca == 0.0)
-	//			temp_double = 8.0;
-	//		else
-	//			temp_double = -log10(p_parent_fs_hs->p_parent_fs_muscle->p_parent_muscle->p_membranes->memb_Ca_cytosol);
+		if (fs == "m_force")
+		{
+			temp_double = p_parent_m->muscle_length;
+		}
+		else if (fs == "m_length")
+		{
+			temp_double = p_parent_m->muscle_length;
+		}
+		else if (fs == "hs_pCa")
+		{
+			double Ca = p_parent_m->p_membranes->memb_Ca_cytosol;
+			if (Ca == 0.0)
+				temp_double = 7.0;
+			else
+				temp_double = -log10(p_parent_m->p_membranes->memb_Ca_cytosol);
+		}
+		else if (fs == "a_k_on")
+		{
+			temp_double = 2e8;
+		}
+		else if (fs == "m_kinetics_1_1_1_1")
+		{
+			temp_double = 10;
+		}
 
-	//	}
-	//	else if (fs == "a_k_on")
-	//	{
-	//		temp_double = p_parent_fs_hs->a_k_on;
-	//	}
-	//	else if (fs == "m_kinetics_1_1_1_1")
-	//	{
-	//		temp_double = gsl_vector_get(
-	//			p_parent_fs_hs->p_m_scheme[0]->p_m_states[0]->p_transitions[0]->rate_parameters, 0);
-	//	}
+		if (gsl_isnan(temp_double))
+		{
+			printf("mode: %s string: %s\n", update_mode.c_str(), fs.c_str());
+			printf("FS_hs_onnx::change_predictors(): Error - temp_double not assigned\n");
+			exit(1);
+		}
 
-	//	if (gsl_isnan(temp_double))
-	//	{
-	//		printf("mode: %s string: %s\n", update_mode.c_str(), fs.c_str());
-	//		printf("FS_hs_onnx::change_predictors(): Error - temp_double not assigned\n");
-	//		exit(1);
-	//	}
-
-	//	// Convert to float and apply normalization
-	//	float temp_float = (float)temp_double;
+		// Convert to float and apply normalization
+		float temp_float = (float)temp_double;
 
 	//	/*temp_float = (temp_float -
 	//				gsl_vector_float_get(p_fs_hs_onnx_data_predictor->gsl_norm_means, i)) /
 	//		(gsl_vector_float_get(p_fs_hs_onnx_data_predictor->gsl_norm_stds, i) +
 	//			GSL_FLT_EPSILON);*/
 
-	//	// Now make the adjustments
-	//	if (update_mode == "initialize")
-	//	{
-	//		// Update all the entries
-	//		for (size_t r = 0; r < batch_size; r++)
-	//		{
-	//			for (size_t j = 0; j < p_fs_hs_onnx_data_predictor->no_of_time_points; j++)
-	//			{
-	//				size_t c = (j * p_fs_hs_onnx_data_predictor->no_of_fields) + i;
+		// Now make the adjustments
+		if (update_mode == "initialize")
+		{
+			// Update all the entries
+			for (size_t r = 0; r < batch_size; r++)
+			{
+				for (size_t j = 0; j < p_data_predictor->no_of_time_points; j++)
+				{
+					size_t c = (j * p_data_predictor->no_of_fields) + i;
 
-	//				gsl_matrix_float_set(gsl_predictor, r, c, temp_float);
-	//			}
-	//		}
-	//	}
-	//	else if (update_mode == "shift")
-	//	{
-	//		// Shift the entries one time to the left
-	//		for (size_t r = 0; r < batch_size; r++)
-	//		{
-	//			for (size_t j = 0; j < (p_fs_hs_onnx_data_predictor->no_of_time_points-1); j++)
-	//			{
-	//				size_t new_c = (j * p_fs_hs_onnx_data_predictor->no_of_fields) + i;
-	//				size_t old_c = new_c + p_fs_hs_onnx_data_predictor->no_of_fields;
+					gsl_matrix_float_set(gsl_predictor, r, c, temp_float);
+				}
+			}
+		}
+		else if (update_mode == "shift")
+		{
+			// Shift the entries one time to the left
+			for (size_t r = 0; r < batch_size; r++)
+			{
+				for (size_t j = 0; j < (p_data_predictor->no_of_time_points-1); j++)
+				{
+					size_t new_c = (j * p_data_predictor->no_of_fields) + i;
+					size_t old_c = new_c + p_data_predictor->no_of_fields;
 
-	//				gsl_matrix_float_set(gsl_predictor, r, new_c,
-	//					gsl_matrix_float_get(gsl_predictor, r, old_c));
-	//			}
-	//		}
-	//	}
-	//	else if (update_mode == "update")
-	//	{
-	//		// Update the last entry for each variable
-	//		// Update all the entries
-	//		for (size_t r = 0; r < batch_size; r++)
-	//		{
-	//			size_t c = ((p_fs_hs_onnx_data_predictor->no_of_time_points - 1) *
-	//							p_fs_hs_onnx_data_predictor->no_of_fields) + i;
+					gsl_matrix_float_set(gsl_predictor, r, new_c,
+						gsl_matrix_float_get(gsl_predictor, r, old_c));
+				}
+			}
+		}
+		else if (update_mode == "update")
+		{
+			// Update the last entry for each variable
+			// Update all the entries
+			for (size_t r = 0; r < batch_size; r++)
+			{
+				size_t c = ((p_data_predictor->no_of_time_points - 1) *
+								p_data_predictor->no_of_fields) + i;
 
-	//			gsl_matrix_float_set(gsl_predictor, r, c, temp_float);
-	//		}
-	//	}
-	//}
+				gsl_matrix_float_set(gsl_predictor, r, c, temp_float);
+			}
+		}
+	}
 }
 
 void muscle_onnx::predict()

@@ -69,6 +69,9 @@ muscle::muscle(hemi_vent* set_p_parent_hemi_vent)
 	{
 		// It's an onnx muscle model
 		p_m_onnx = new muscle_onnx(this);
+
+		muscle_length = p_cmv_model->mus_reference_hs_length;
+		muscle_stress = 100.0;
 	}
 	else if (p_cmv_model->p_fs_model == NULL)
 	{
@@ -149,7 +152,27 @@ void muscle::initialise_simulation(void)
 	p_membranes->initialise_simulation();
 	p_mitochondria->initialise_simulation();
 
-	if (p_FiberSim_muscle != NULL)
+	if (p_m_onnx != NULL)
+	{
+		p_m_onnx->change_predictor("initialize");
+
+		double orig_ml = muscle_length;
+
+		for (int i = 0; i < 21; i++)
+		{
+			muscle_length = orig_ml + (i - 11) * 50;
+
+			p_m_onnx->change_predictor("update");
+			p_m_onnx->predict();
+
+			printf("ml: %g  f: %f\n", muscle_length,
+				gsl_matrix_float_get(p_m_onnx->gsl_predicted, 0, 0));
+
+		}
+
+		exit(1);
+	}
+	else if (p_FiberSim_muscle != NULL)
 	{
 		p_FiberSim_muscle->initialise_for_simulation();
 
