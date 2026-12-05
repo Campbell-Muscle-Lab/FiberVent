@@ -221,6 +221,8 @@ void circulation::initialise_simulation(void)
 		string label = string("static_") + to_string(i);
 		p_cmv_results_beat->add_results_field(label, &circ_static[i]);
 	}
+
+	printf("circulation check 3\n");
 }
 
 // This function is not a member of the circulation class but is used to interace

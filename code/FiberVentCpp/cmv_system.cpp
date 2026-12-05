@@ -129,6 +129,8 @@ void cmv_system::run_simulation(string protocol_file_string,
 	double sim_t = 0.0;
 	for (sim_t_index = 0; sim_t_index < p_cmv_protocol->no_of_time_steps; sim_t_index++)
 	{
+		printf("sim_t_index: %i\n", sim_t_index);
+
 		if (sim_time_dumps_to_summary(sim_t))
 		{
 			p_cmv_options->summary_points = p_cmv_options->summary_points + 1;

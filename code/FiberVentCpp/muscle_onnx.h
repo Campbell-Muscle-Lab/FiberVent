@@ -43,9 +43,7 @@ public:
 	// Other functions
 	void change_predictor(string mode_string);
 
-	void predict(void);
+	double predict(void);
 
 	void display_matrix(gsl_matrix_float* p_m);
-
-
 };

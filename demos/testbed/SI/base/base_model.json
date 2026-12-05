@@ -101,7 +101,7 @@
                         "model_type": "m_onnx",
                         "onnx":
                         {
-                            "model_file_string": "c:/ken/github/campbellmusclelab/models/fibervent/demos/testbed/si/python/cnn_m_force_v2_1.onnx",
+                            "model_file_string": "d:/ken/github/campbellmusclelab/models/fibervent/demos/testbed/si/python/cnn_m_force_v2_1.onnx",
                             "predictor":
                             {
                                 "field_names": ["m_length", "hs_pCa", "a_k_on", "m_kinetics_1_1_1_1", "m_force"],

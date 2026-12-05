@@ -122,12 +122,12 @@ void hemi_vent::initialise_simulation(void)
 	// set the number of half-sarcomeres
 	// The p_hs->initialisation set hs_length so that stress was 0
 
-	printf("Slack_m_length: %g\n", p_muscle->p_FiberSim_muscle->fs_m_length);
-	printf("Slack_hs_length: %g\n", p_muscle->p_FiberSim_muscle->p_FiberSim_hs->hs_length);
-	printf("Slack_sc_extension: %g\n", p_muscle->p_FiberSim_muscle->p_FiberSim_sc->sc_extension);
-	//exit(1);
-
-
+	if (p_muscle->p_FiberSim_muscle != NULL)
+	{
+		printf("Slack_m_length: %g\n", p_muscle->p_FiberSim_muscle->fs_m_length);
+		printf("Slack_hs_length: %g\n", p_muscle->p_FiberSim_muscle->p_FiberSim_hs->hs_length);
+		printf("Slack_sc_extension: %g\n", p_muscle->p_FiberSim_muscle->p_FiberSim_sc->sc_extension);
+	}
 
 	vent_circumference = return_lv_circumference_for_chamber_volume(
 		p_parent_circulation->circ_slack_volume[0]);

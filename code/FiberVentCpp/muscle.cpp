@@ -155,22 +155,6 @@ void muscle::initialise_simulation(void)
 	if (p_m_onnx != NULL)
 	{
 		p_m_onnx->change_predictor("initialize");
-
-		double orig_ml = muscle_length;
-
-		for (int i = 0; i < 21; i++)
-		{
-			muscle_length = orig_ml + (i - 11) * 50;
-
-			p_m_onnx->change_predictor("update");
-			p_m_onnx->predict();
-
-			printf("ml: %g  f: %f\n", muscle_length,
-				gsl_matrix_float_get(p_m_onnx->gsl_predicted, 0, 0));
-
-		}
-
-		exit(1);
 	}
 	else if (p_FiberSim_muscle != NULL)
 	{
@@ -199,8 +183,8 @@ void muscle::initialise_simulation(void)
 	}
 	else
 	{
-		printf("Not yet implemented\n");
-		exit(1);
+		//printf("Not yet implemented\n");
+		//exit(1);
 	}
 
 	printf("Muscle is slack\n");
@@ -225,13 +209,17 @@ bool muscle::implement_time_step(double time_step_s)
 	p_mitochondria->implement_time_step(time_step_s);
 
 	// Apply to the correct muscle
-	if (p_FiberSim_muscle != NULL)
+	if (p_m_onnx != NULL)
+	{
+		p_m_onnx->change_predictor("update");
+	}
+	else if (p_FiberSim_muscle != NULL)
 	{
 		p_FiberSim_muscle->implement_time_step(time_step_s);
 	}
 	else
 	{
-		printf("Not yet implemented\n");
+		printf("MyoSim not yet implemented\n");
 		exit(1);
 
 		//p_myofilaments->implement_time_step(time_step_s);
@@ -253,7 +241,12 @@ void muscle::change_muscle_length(double delta_ml, double time_step_s)
 	// Adjust the muscle length
 	muscle_length = muscle_length + delta_ml;
 
-	if (p_FiberSim_muscle != NULL)
+	if (p_m_onnx != NULL)
+	{
+		p_m_onnx->change_predictor("update");
+		muscle_stress = p_m_onnx->predict();
+	}
+	else if (p_FiberSim_muscle != NULL)
 	{
 		p_FiberSim_muscle->change_muscle_length(delta_ml, time_step_s);
 		muscle_stress = p_FiberSim_muscle->fs_m_stress;
@@ -274,18 +267,32 @@ void muscle::change_muscle_length(double delta_ml, double time_step_s)
 
 double muscle::return_wall_stress_after_test_delta_ml(double delta_ml, double time_step_s)
 {
-	//! Function returns wall stress after given delta_hsl
+	//! Function returns wall stress after given delta_ml
 	
 	// Variables
 	double wall_stress;
 
 	// Code
-	if (p_FiberSim_muscle != NULL)
+	if (p_m_onnx != NULL)
+	{
+		double orig_ml = muscle_length;
+
+		muscle_length = orig_ml + delta_ml;
+
+		p_m_onnx->change_predictor("update");
+		wall_stress = p_m_onnx->predict();
+
+		printf("ml: %g wall_stress: %g\n", muscle_length, wall_stress);
+
+		muscle_length = orig_ml;
+	}
+	else if (p_FiberSim_muscle != NULL)
 	{
 		wall_stress = p_FiberSim_muscle->return_wall_stress_after_test_delta_ml(delta_ml, time_step_s);
 	}
 	else
 	{
+		printf("MyoSim\n");
 		printf("Not yet implemented\n");
 		wall_stress = 0.0;
 		exit(1);
@@ -371,6 +378,8 @@ double muscle::return_muscle_length_for_stress(double target_stress, double time
 	gsl_root_fsolver_free(s);
 
 	// Calculate the length
+
+	printf("ml+r: %g\n", muscle_length + r);
 
 	return (muscle_length + r);
 }

@@ -221,8 +221,13 @@ void reflex_control::set_controlled_variable(void)
 		}
 	}
 
-	if (rc_level == "FiberSim_half_sarcomere")
+	printf("rc_level: %s, rc_variable: %s\n", rc_level.c_str(), rc_variable.c_str());
+
+	if ((rc_level == "FiberSim_half_sarcomere") &&
+		(p_parent_circulation->p_hemi_vent->p_muscle->p_FiberSim_muscle != NULL))
 	{
+		printf("loop check\n");
+
 		FiberSim_half_sarcomere* p_FiberSim_hs = p_parent_circulation->p_hemi_vent->p_muscle->
 			p_FiberSim_muscle->p_FiberSim_hs;
 
@@ -334,19 +339,18 @@ void reflex_control::set_controlled_variable(void)
 	}
 
 	// Assign
-	rc_base_value = *p_controlled_variable;
-	rc_symp_value = rc_symp_factor * rc_base_value;
-	rc_para_value = rc_para_factor * rc_base_value;
-
-	if (reflex_assigned == false)
+	if (reflex_assigned)
 	{
-		cout << "Reflex control " << rc_level << ", " << rc_variable << " not assigned\n";
-		exit(1);
+		rc_base_value = *p_controlled_variable;
+		rc_symp_value = rc_symp_factor * rc_base_value;
+		rc_para_value = rc_para_factor * rc_base_value;
+
+		cout << "Reflex control " << rc_level << ", " << rc_variable <<
+			" base: " << rc_base_value << " para: " << rc_para_value << " symp: " << rc_symp_value << "\n";
 	}
 	else
 	{
-		cout << "Reflex control " << rc_level << ", " << rc_variable <<
-			" base: " << rc_base_value << " para: " << rc_para_value << " symp: " << rc_symp_value << "\n";
+		cout << "Reflex control " << rc_level << ", " << rc_variable << " not assigned\n";
 	}
 }
 

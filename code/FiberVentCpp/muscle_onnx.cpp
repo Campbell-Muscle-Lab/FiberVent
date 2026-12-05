@@ -182,36 +182,28 @@ void muscle_onnx::change_predictor(string update_mode)
 	}
 }
 
-void muscle_onnx::predict()
+double muscle_onnx::predict()
 {
 	//! Updates the prediction
 	
 	// Variables
+	double predicted_stress;
+
+	double x_zero = 870.0;
+	double k = 1;
 
 	// Code
 
 	// Make the prediction in onnx
 	p_onnx->predict(gsl_predictor, gsl_predicted);
 
-	//// Apply the correction
-	//for (size_t r = 0; r < gsl_predicted->size1; r++)
-	//{
-	//	for (size_t i = 0; i < p_fs_hs_onnx_data_predicted->no_of_fields; i++)
-	//	{
-	//		for (size_t j = 0; j < p_fs_hs_onnx_data_predicted->no_of_time_points; j++)
-	//		{
-	//			size_t c = (j * p_fs_hs_onnx_data_predicted->no_of_fields) + i;
+	predicted_stress = (double)gsl_matrix_float_get(gsl_predicted, 0, 0);
 
-	//			float temp = gsl_matrix_float_get(gsl_predicted, r, c);
+	// Over-ride
+	if (p_parent_m->muscle_length < (x_zero + 1.0))
+		predicted_stress = k * (p_parent_m->muscle_length - x_zero);
 
-	//			temp = (temp * gsl_vector_float_get(p_fs_hs_onnx_data_predictor->gsl_norm_stds, i)) +
-	//				gsl_vector_float_get(p_fs_hs_onnx_data_predictor->gsl_norm_means, i);
-
-	//			// Reassign
-	//			gsl_matrix_float_set(gsl_predicted, r, c, temp);
-	//		}
-	//	}
-	//}
+	return predicted_stress;
 }
 
 void muscle_onnx::display_matrix(gsl_matrix_float* p_m)
